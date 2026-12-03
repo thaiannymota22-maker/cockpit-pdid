@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDID Connect • Cockpit Central PDID & Portfólio Infraestrutura</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        vale: {
+                            teal: '#007E7A',
+                            tealDark: '#005F5C',
+                            tealLight: '#E6F2F2',
+                            gold: '#EDA900',
+                            goldLight: '#FEF6E0',
+                            slate: '#1E293B',
+                            bg: '#F8FAFC'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #1E293B;
+        }
+        .card-hover {
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 126, 122, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Faixa Superior de Segurança Corporativa ("Zero-Data-Leak") -->
+    <div class="bg-vale-slate text-slate-200 text-xs py-2 px-4 sm:px-8 border-b border-slate-700">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                </span>
+                <span class="font-medium text-white">Arquitetura Zero-Data-Leak:</span>
+                <span class="text-slate-300">Camada de navegação executiva. Nenhum dado confidencial ou base bruta é armazenado neste portal.</span>
+            </div>
+            <div class="flex items-center gap-3 text-slate-300 shrink-0">
+                <span class="inline-flex items-center gap-1.5 bg-slate-800 px-2.5 py-0.5 rounded-full border border-slate-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Autenticação SSO / RLS Power BI
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Principal -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <!-- Identidade & Título -->
+                <div class="flex items-start sm:items-center gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-vale-teal flex items-center justify-center text-white font-bold text-lg shadow-sm shrink-0">
+                        <i data-lucide="compass" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-md bg-slate-900 text-white">
+                                PDID Connect
+                            </span>
+                            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                                Cockpit Central • PDID & Portfólio Infraestrutura
+                            </h1>
+                            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-vale-tealLight text-vale-teal border border-vale-teal/20">
+                                Onda 1 • MVP Navegável
+                            </span>
+                        </div>
+                        <p class="text-sm text-slate-500 mt-0.5">
+                            Porta de Entrada Única, Síntese Executiva e Acesso Direto aos Painéis Oficiais
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Ações Rápidas -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="openTaxonomyModal()" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+                        <i data-lucide="book-open" class="w-4 h-4 text-vale-teal"></i>
+                        Taxonomia Executiva
+                    </button>
+                    <button onclick="openRoadmapModal()" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-amber-900 bg-vale-goldLight hover:bg-amber-200/70 border border-vale-gold/40 rounded-lg transition-colors">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-700"></i>
+                        Backlog & Evolução (Onda 2)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Governança (Single Source of Truth) -->
+            <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-4">
+                    <div class="flex items-center gap-1.5 text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-vale-teal"></i>
+                        <span>Baseline Congelada: <strong class="text-slate-900">Ciclo Dez/2026</strong></span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
+                        <i data-lucide="database" class="w-3.5 h-3.5 text-vale-teal"></i>
+                        <span>Fonte Única: <strong class="text-slate-900">Workspace Oficial PBI Infra & Sunshine</strong></span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/80">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5 text-vale-teal"></i>
+                        <span>Governança: <strong class="text-slate-900">PDID / DIR Infra</strong></span>
+                    </div>
+                </div>
+                <div class="text-slate-400 hidden md:block">
+                    Permissões nativas do Microsoft Entra ID preservadas
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 space-y-10">
+
+        <!-- Seção 1: Filtro por Pergunta Executiva -->
+        <section>
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-vale-teal">Direcionamento por Decisão</span>
+                    <h2 class="text-lg font-bold text-slate-900 mt-0.5">O que você precisa responder hoje?</h2>
+                </div>
+                <!-- Busca rápida -->
+                <div class="relative w-full md:w-72">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="searchInput" onkeyup="filterDashboards()" placeholder="Buscar corredor, demanda, risco..." class="w-full pl-9 pr-4 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-vale-teal/30 focus:border-vale-teal transition-all">
+                </div>
+            </div>
+
+            <!-- Tabs de Filtro -->
+            <div class="flex flex-wrap gap-2" id="filterTabs">
+                <button onclick="setCategory('all', this)" class="filter-btn active px-4 py-2 rounded-xl text-xs font-semibold bg-vale-teal text-white shadow-sm transition-all">
+                    Todos os Painéis (4)
+                </button>
+                <button onclick="setCategory('orcamento', this)" class="filter-btn px-4 py-2 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-vale-teal/50 hover:text-vale-teal transition-all">
+                    Orçamento & Corredor
+                </button>
+                <button onclick="setCategory('portfolio', this)" class="filter-btn px-4 py-2 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-vale-teal/50 hover:text-vale-teal transition-all">
+                    Priorização & Escopos
+                </button>
+                <button onclick="setCategory('riscos', this)" class="filter-btn px-4 py-2 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-vale-teal/50 hover:text-vale-teal transition-all">
+                    Riscos & Criticidade
+                </button>
+                <button onclick="setCategory('sunshine', this)" class="filter-btn px-4 py-2 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-vale-teal/50 hover:text-vale-teal transition-all">
+                    Marcos & Cronograma (Sunshine)
+                </button>
+            </div>
+        </section>
+
+        <!-- Seção 2: Grid de Gateways para os Painéis Oficiais -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="dashboardsGrid">
+
+            <!-- Card 1: Orçamento & Investimentos por Corredor -->
+            <article class="dashboard-card card-hover bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between" data-category="orcamento" data-keywords="capex opex orcamento aprovado recomendado corredor complexo arvore investimento norte sul sudeste rotina nao rotina">
+                <div>
+                    <!-- Topo do Card -->
+                    <div class="flex items-start justify-between gap-3 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-vale-teal flex items-center justify-center border border-emerald-100">
+                                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-vale-teal bg-vale-tealLight px-2 py-0.5 rounded-md">
+                                    Orçamento & Corredor
+                                </span>
+                                <h3 class="text-base font-bold text-slate-900 mt-1">
+                                    Painel Orçamentário PDID (CAPEX & OPEX)
+                                </h3>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full shrink-0" title="Dados protegidos por Row-Level Security no Power BI">
+                            <i data-lucide="lock" class="w-3 h-3 text-slate-400"></i> RLS Ativo
+                        </span>
+                    </div>
+
+                    <!-- Pergunta Executiva que Responde -->
+                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70 mb-4">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Pergunta Executiva que Responde</p>
+                        <p class="text-sm font-medium text-slate-800 leading-snug">
+                            "Como está distribuído o orçamento (2027–2032) por Corredor e Complexo, segregando Rotina vs. Não Rotina?"
+                        </p>
+                    </div>
+
+                    <!-- Conteúdo / Visões no Painel -->
+                    <div class="mb-5">
+                        <p class="text-xs font-semibold text-slate-500 mb-2">Recortes da visão:</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="text-xs bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">Curva Plurianual 2027–2032 (US$ MM)</span>
+                            <span class="text-xs bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">Corredor & Complexo</span>
+                            <span class="text-xs bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">Rotina vs. Não Rotina</span>
+                            <span class="text-xs bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">Árvore de Investimentos</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rodapé de Governança + Botão Gateway -->
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                   
+                    </div>
+                    <button onclick="launchPowerBI('orcamento')" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-vale-teal hover:bg-vale-tealDark text-white text-xs font-semibold rounded-xl shadow-sm transition-colors shrink-0">
+                        <span>Abrir no Power BI</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </article>
+
+            <!-- Card 2: Portfólio Priorizado & Escopo -->
+            <article class="dashboard-card card-hover bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between" data-category="portfolio" data-keywords="priorizado nao priorizado roadmap escopo demandas quantidade projeto">
+                <div>
+                    <!-- Topo do Card -->
+                    <div class="flex items-start justify-between gap-3 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100">
+                                <i data-lucide="layers" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">
+                                    Portfólio & Demandas
+                                </span>
+                                <h3 class="text-base font-bold text-slate-900 mt-1">
+                                    Priorização & Escopos
+                                </h3>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full shrink-0">
+                            <i data-lucide="lock" class="w-3 h-3 text-slate-400"></i> RLS Ativo
+                        </span>
+                    </div>
+
+                    <!-- Pergunta Executiva que Responde -->
+                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70 mb-4">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Pergunta Executiva que Responde</p>
+                        <p class="text-sm font-medium text-slate-800 leading-snug">
+                            "O que está Priorizado vs. Não Priorizado e qual o escopo detalhado de cada iniciativa?"
+                        </p>
+                    </div>
+
+                    <!-- Conteúdo / Visões no Painel -->
+                    <div class="mb-5">
+                        <p class="text-xs font-semibold text-slate-500 mb-2">Recortes da visão:</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="text-xs bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">Priorizado vs. Não Priorizado</span>
+                            <span class="text-xs bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">Projeto vs. Demanda (R$ e Qtd)</span>
+                            <span class="text-xs bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">Escopos de Projeto</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rodapé de Governança + Botão Gateway -->
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                   
+                    </div>
+                    <button onclick="launchPowerBI('portfolio')" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-vale-teal hover:bg-vale-tealDark text-white text-xs font-semibold rounded-xl shadow-sm transition-colors shrink-0">
+                        <span>Abrir no Power BI</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </article>
+
+            <!-- Card 3: Mapa de Exposição ao Risco & Cortes -->
+            <article class="dashboard-card card-hover bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between" data-category="riscos" data-keywords="risco corte despriorizado nr-10 barragem obsolescencia plano de acao criticidade">
+                <div>
+                    <!-- Topo do Card -->
+                    <div class="flex items-start justify-between gap-3 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-200/70">
+                                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-800 bg-vale-goldLight px-2 py-0.5 rounded-md">
+                                    Riscos & Análise de Criticidade
+                                </span>
+                                <h3 class="text-base font-bold text-slate-900 mt-1">
+                                    Mapa de Exposição ao Risco & Cortes
+                                </h3>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full shrink-0">
+                            <i data-lucide="lock" class="w-3 h-3 text-slate-400"></i> RLS Ativo
+                        </span>
+                    </div>
+
+                    <!-- Pergunta Executiva que Responde -->
+                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70 mb-4">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Pergunta Executiva que Responde</p>
+                        <p class="text-sm font-medium text-slate-800 leading-snug">
+                            "Quais iniciativas despriorizadas possuem criticidade legal/operacional (NR-10, Barragens, Obsolescência) e quais exigem Plano de Ação?"
+                        </p>
+                    </div>
+
+                    <!-- Conteúdo / Visões no Painel -->
+                    <div class="mb-5">
+                        <p class="text-xs font-semibold text-slate-500 mb-2">Recortes da visão:</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="text-xs bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">Despriorizados vs. Criticidade</span>
+                            <span class="text-xs bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">Criticidade Legal / Segurança</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rodapé de Governança + Botão Gateway -->
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                    
+                    </div>
+                    <button onclick="launchPowerBI('riscos')" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-vale-teal hover:bg-vale-tealDark text-white text-xs font-semibold rounded-xl shadow-sm transition-colors shrink-0">
+                        <span>Abrir no Power BI</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </article>
+
+            <!-- Card 4: Marcos Estratégicos & Visão Sunshine -->
+            <article class="dashboard-card card-hover bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between" data-category="sunshine" data-keywords="sunshine marcos cronograma entregas 2027 2031 aprovados repriorizados aspiracional mapa legenda">
+                <div>
+                    <!-- Topo do Card -->
+                    <div class="flex items-start justify-between gap-3 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center border border-sky-100">
+                                <i data-lucide="calendar-range" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md">
+                                    Cronograma & Mapa de Entregas
+                                </span>
+                                <h3 class="text-base font-bold text-slate-900 mt-1">
+                                    Marcos Estratégicos & Visão Sunshine
+                                </h3>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full shrink-0">
+                            <i data-lucide="lock" class="w-3 h-3 text-slate-400"></i> RLS Ativo
+                        </span>
+                    </div>
+
+                    <!-- Pergunta Executiva que Responde -->
+                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70 mb-4">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Pergunta Executiva que Responde</p>
+                        <p class="text-sm font-medium text-slate-800 leading-snug">
+                            "Como estão distribuídas as entregas e marcos de 2027–2031 por frente estratégica e qual o status de priorização no mapa?"
+                        </p>
+                    </div>
+
+                    <!-- Conteúdo + Mini Guia de Legenda Fiel ao Sunshine -->
+                    <div class="mb-5 space-y-2.5">
+                        <div class="flex flex-wrap gap-1.5">
+                            <span class="text-xs bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">Timeline Consolidada (Sunshine)</span>
+                            <span class="text-xs bg-white border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">Dependências & Maturidade</span>
+                        </div>
+                        <!-- Guia rápido de cores dos marcadores (Aprovados / Repriorizados / Aspiracional) -->
+                        <div class="bg-sky-50/70 border border-sky-100 rounded-lg px-3 py-2 text-[11px] text-slate-600 flex flex-wrap items-center gap-x-4 gap-y-1">
+                            <span class="font-semibold text-sky-900">Legenda Sunshine:</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 border border-amber-500/40"></span>Aprovados</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-600"></span>Repriorizados</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-800"></span>Aspiracional</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rodapé de Governança + Botão Gateway -->
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                    
+                    </div>
+                    <button onclick="launchPowerBI('sunshine')" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-vale-teal hover:bg-vale-tealDark text-white text-xs font-semibold rounded-xl shadow-sm transition-colors shrink-0">
+                        <span>Abrir Sunshine</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- Seção 3: Os 4 Blocos de Narrativa Executiva (Taxonomia Padrão) -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-vale-teal">Padrão de Tradução Negócio</span>
+                    <h2 class="text-lg font-bold text-slate-900 mt-0.5">4 Blocos de Narrativa Executiva</h2>
+                    <p class="text-xs text-slate-500 mt-1">
+                        Toda demanda técnica (PRJ/DMND) deve ser traduzida em um destes 4 pilares antes de subir para discussões executivas.
+                    </p>
+                </div>
+                <span class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg self-start md:self-auto">
+                    Regra: <strong>Ajuste de filtros antes do print</strong>
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Pilar 1 -->
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="flex items-center gap-2 text-rose-700 font-bold text-sm mb-2">
+                        <span class="w-6 h-6 rounded-lg bg-rose-100 flex items-center justify-center text-xs">1</span>
+                        Risco Legal & Compliance
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Atendimento obrigatório a normas regulatórias, segurança operacional e auditorias (ex: NR-10, Portaria 143, ISPS Code, Segurança de Barragens).
+                    </p>
+                </div>
+
+                <!-- Pilar 2 -->
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="flex items-center gap-2 text-amber-700 font-bold text-sm mb-2">
+                        <span class="w-6 h-6 rounded-lg bg-amber-100 flex items-center justify-center text-xs">2</span>
+                        Continuidade & Obsolescência
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Mitigação de fim de vida útil (EOL/EOS) e troca de ativos críticos em redes, energia e telecom para evitar paradas não programadas.
+                    </p>
+                </div>
+
+                <!-- Pilar 3 -->
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="flex items-center gap-2 text-vale-teal font-bold text-sm mb-2">
+                        <span class="w-6 h-6 rounded-lg bg-vale-tealLight flex items-center justify-center text-xs">3</span>
+                        Habilitação & Transformação
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Infraestrutura habilitadora para programas-chave de crescimento e transformação digital (ex: Autônomos, LTE/5G, Vale Conecta).
+                    </p>
+                </div>
+
+                <!-- Pilar 4 -->
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="flex items-center gap-2 text-indigo-700 font-bold text-sm mb-2">
+                        <span class="w-6 h-6 rounded-lg bg-indigo-100 flex items-center justify-center text-xs">4</span>
+                        Eficiência & OPEX
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Modernização tecnológica com retorno financeiro direto, racionalização de contratos recorrentes e redução de custo operacional.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 4: Matriz Conceitual por Tipo de Decisão -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
+            <div class="mb-5">
+                <span class="text-xs font-semibold uppercase tracking-wider text-vale-teal">Navegação Conceitual</span>
+                <h2 class="text-lg font-bold text-slate-900 mt-0.5">Guia Rápido: Qual Visão Usar por Objetivo de Análise?</h2>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider">
+                            <th class="py-3 px-4 font-semibold">Momento / Objetivo da Análise</th>
+                            <th class="py-3 px-4 font-semibold">Pergunta-Chave</th>
+                            <th class="py-3 px-4 font-semibold">Visão Recomendada</th>
+                            <th class="py-3 px-4 font-semibold">Recorte Principal</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                        <tr class="hover:bg-slate-50/80">
+                            <td class="py-3.5 px-4 font-semibold text-slate-900">Visão Estratégica & Horizonte</td>
+                            <td class="py-3.5 px-4">Como os marcos se distribuem no tempo e quais frentes estão aprovadas, repriorizadas ou aspiracionais?</td>
+                            <td class="py-3.5 px-4">
+                                <span class="inline-flex items-center gap-1 text-xs font-medium text-sky-700 bg-sky-50 px-2.5 py-1 rounded-md">
+                                    Visão Sunshine + Orçamento
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 text-slate-500">Frente Estratégica & Ano</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/80">
+                            <td class="py-3.5 px-4 font-semibold text-slate-900">Defesa de Prioridade & Mitigação</td>
+                            <td class="py-3.5 px-4">Qual o impacto operacional ou regulatório de manter um item despriorizado sem plano de ação?</td>
+                            <td class="py-3.5 px-4">
+                                <span class="inline-flex items-center gap-1 text-xs font-medium text-amber-800 bg-vale-goldLight px-2.5 py-1 rounded-md">
+                                    Mapa de Exposição ao Risco
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 text-slate-500">Criticidade & Despriorizados</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/80">
+                            <td class="py-3.5 px-4 font-semibold text-slate-900">Detalhamento por Operação</td>
+                            <td class="py-3.5 px-4">Quanto está alocado por corredor/complexo e qual o escopo das iniciativas priorizadas?</td>
+                            <td class="py-3.5 px-4">
+                                <span class="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md">
+                                    Orçamento + Priorização & Escopos
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 text-slate-500">Corredor & Complexo</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 px-4 sm:px-8 mt-auto">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div>
+                <strong>PDID Connect • Cockpit Central PDID Infraestrutura</strong> — Onda 1 (MVP Navegável)
+            </div>
+            <div>
+                Camada de apresentação estática — Dados residem exclusivamente no ambiente seguro Power BI / SharePoint corporativo.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal 1: Gateway Seguro para Power BI / Sunshine -->
+    <div id="pbiModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2 text-vale-teal font-bold text-sm">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    <span>Gateway Seguro Corporativo</span>
+                </div>
+                <button onclick="closeModal('pbiModal')" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="py-4 space-y-3">
+                <p class="text-xs text-slate-500">Você está sendo direcionado para o ambiente autenticado da Vale:</p>
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+                    <div>
+                        <span class="text-[11px] uppercase font-semibold text-slate-400">Painel Destino</span>
+                        <p id="modalPanelName" class="text-sm font-bold text-slate-900"></p>
+                    </div>
+                    <div>
+                        <span class="text-[11px] uppercase font-semibold text-slate-400">Workspace & Deep-Link</span>
+                        <p id="modalWorkspace" class="text-xs font-mono text-vale-teal break-all"></p>
+                    </div>
+                    <div>
+                        <span class="text-[11px] uppercase font-semibold text-slate-400">Dica de Navegação</span>
+                        <p id="modalFilterHint" class="text-xs text-slate-600"></p>
+                    </div>
+                </div>
+                <div id="modalSecondaryActionBox" class="hidden pt-1">
+                    <a id="modalSecondaryLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold text-vale-teal bg-vale-tealLight hover:bg-emerald-100 border border-vale-teal/25 rounded-xl transition-colors">
+                        <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
+                        <span id="modalSecondaryLabel">Abrir Árvore de Investimento</span>
+                    </a>
+                </div>
+                <div class="flex items-start gap-2 text-xs text-amber-800 bg-vale-goldLight/70 p-3 rounded-xl border border-vale-gold/30">
+                    <i data-lucide="info" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
+                    <span>A visibilidade dos dados respeitará automaticamente seu perfil de acesso (RLS) no Microsoft Entra ID.</span>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('pbiModal')" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-xl">
+                    Cancelar
+                </button>
+                <button onclick="confirmRedirect()" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-vale-teal hover:bg-vale-tealDark rounded-xl shadow-sm">
+                    <span>Prosseguir para o Painel</span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Roadmap de Evolução & Backlog Coletado nas Escutas -->
+    <div id="roadmapModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2 text-amber-800 font-bold text-sm">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-amber-600"></i>
+                    <span>Evolução Contínua • PDID Connect & Painéis</span>
+                </div>
+                <button onclick="closeModal('roadmapModal')" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="py-4 space-y-3 text-xs text-slate-600">
+                <p>Cronograma estruturado a partir das escutas com os usuários-chave:</p>
+                <div class="p-3 bg-emerald-50/70 rounded-xl border border-emerald-200/80">
+                    <div class="flex items-center justify-between mb-1">
+                        <strong class="text-vale-teal">Onda 1 • Entrega 04/12 (Atual)</strong>
+                        <span class="px-2 py-0.5 text-[10px] font-bold bg-vale-teal text-white rounded-full">NO AR</span>
+                    </div>
+                    Porta de entrada única no SharePoint com links oficiais validados, baseline congelada, taxonomia executiva e guia rápido do Sunshine.
+                </div>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <strong class="text-slate-900 block mb-1">Onda 1.5 • Semana de 07/12 (Adoção)</strong>
+                    Vídeo tutorial de 2 min com navegação guiada e rodada rápida de validação prática com usuários da ponta.
+                </div>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <strong class="text-slate-900 block mb-1">Onda 2 • Semana de 11/12 (Backlog Técnico PBI & Sunshine)</strong>
+                    <ul class="list-disc pl-4 space-y-1 mt-1">
+                        <li>Segregação visual entre <strong>Projetos vs. Demandas</strong> (R$ e quantidade).</li>
+                        <li>Recorte nativo por <strong>Corredor</strong> e visão <strong>Árvore de Investimento</strong> com drill-down.</li>
+                        <li>Quebra explícita de <strong>Priorizado vs. Não Priorizado</strong> e escopos de projeto.</li>
+                        <li>Ajuste de contraste e legenda integrada no <strong>Sunshine</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="flex justify-end pt-2">
+                <button onclick="closeModal('roadmapModal')" class="px-4 py-2 text-xs font-semibold text-white bg-vale-teal rounded-xl">
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Guia Rápido de Taxonomia -->
+    <div id="taxonomyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2 text-vale-teal font-bold text-sm">
+                    <i data-lucide="layers" class="w-5 h-5"></i>
+                    <span>Regra das 3 Camadas (Síntese Executiva)</span>
+                </div>
+                <button onclick="closeModal('taxonomyModal')" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="py-4 space-y-3 text-xs text-slate-600">
+                <p>Para evitar slides densos com jargão de engenharia, toda visão executiva segue esta hierarquia:</p>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <strong class="text-slate-900 block mb-0.5">Camada 1 — O Número (Quanto custa / cortou)</strong>
+                    CAPEX/OPEX Aprovado vs. Gap Orçamentário no corte oficial congelado.
+                </div>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <strong class="text-slate-900 block mb-0.5">Camada 2 — A Tradução de Negócio (Por que importa)</strong>
+                    Enquadramento obrigatório em 1 dos 4 pilares: Legal/Compliance, Continuidade/Obsolescência, Habilitação/Transformação ou Eficiência.
+                </div>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <strong class="text-slate-900 block mb-0.5">Camada 3 — A Decisão Necessária</strong>
+                    Ação clara esperada: <em>Proteger, Antecipar, Suplementar ou Formalizar Aceite de Risco</em>.
+                </div>
+            </div>
+            <div class="flex justify-end pt-2">
+                <button onclick="closeModal('taxonomyModal')" class="px-4 py-2 text-xs font-semibold text-white bg-vale-teal rounded-xl">
+                    Entendi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de Notificação -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs px-4 py-3 rounded-xl shadow-lg hidden items-center gap-2 z-50">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMessage">Ação realizada com sucesso.</span>
+    </div>
+
+    <script>
+        // Inicializar ícones Lucide
+        lucide.createIcons();
+
+        // CONFIGURAÇÃO CENTRAL DE LINKS OFICIAIS (POWER BI SERVICE)
+        const PANEL_CONFIG = {
+            orcamento: {
+                name: 'Painel Orçamentário PDID (CAPEX & OPEX)',
+                path: 'groups/70b1edda-614a-4e2d-b390-9701d4f01d7c/reports/02c2829a-550d-4c9a-b02f-0727fba54c55/68dbd610805486ee25d2',
+                hint: 'Filtro sugerido: Corredor e Complexo (2027–2032) | Rotina vs. Não Rotina.',
+                url: 'https://app.powerbi.com/groups/70b1edda-614a-4e2d-b390-9701d4f01d7c/reports/02c2829a-550d-4c9a-b02f-0727fba54c55/68dbd610805486ee25d2?language=pt-BR&experience=power-bi',
+                secondaryAction: {
+                    label: 'Abrir Árvore de Investimento (aba complementar)',
+                    url: 'https://app.powerbi.com/groups/70b1edda-614a-4e2d-b390-9701d4f01d7c/reports/02c2829a-550d-4c9a-b02f-0727fba54c55/6d9f18c9600638600a83?language=pt-BR&experience=power-bi'
+                }
+            },
+            portfolio: {
+                name: 'Priorização & Escopos',
+                path: 'groups/70b1edda-614a-4e2d-b390-9701d4f01d7c/reports/02c2829a-550d-4c9a-b02f-0727fba54c55/c2186b55cd66a0d203d5',
+                hint: 'Filtro sugerido: Priorizado vs. Não Priorizado | Projeto vs. Demanda e Escopos.',
+                url: 'https://app.powerbi.com/groups/70b1edda-614a-4e2d-b390-9701d4f01d7c/reports/02c2829a-550d-4c9a-b02f-0727fba54c55/c2186b55cd66a0d203d5?language=pt-BR&experience=power-bi'
+            },
+            riscos: {
+                name: 'Mapa de Exposição ao Risco & Cortes',
+                path: 'groups/70b1edda-614a-4e2d-b390-9701d4f01d7c/reports/02c2829a-550d-4c9a-b02f-0727fba54c55/b3d057ad530e443b4c57',
+                hint: 'Filtro sugerido: Despriorizados | Criticidade Legal / Segurança e Benefícios.',
+                url: 'https://app.powerbi.com/groups/70b1edda-614a-4e2d-b390-9701d4f01d7c/reports/02c2829a-550d-4c9a-b02f-0727fba54c55/b3d057ad530e443b4c57?language=pt-BR&experience=power-bi'
+            },
+            sunshine: {
+                name: 'Marcos Estratégicos & Visão Sunshine',
+                path: 'groups/me/reports/d93e935a-aefb-48ee-985b-7fdd31f15f36/69134ac4837066160ae2',
+                hint: 'Legenda: Amarelo = Aprovados | Laranja = Repriorizados | Vinho = Aspiracional.',
+                url: 'https://app.powerbi.com/groups/me/reports/d93e935a-aefb-48ee-985b-7fdd31f15f36/69134ac4837066160ae2?ctid=7893571b-6c2c-4cef-b4da-7d4b266a0626&experience=power-bi'
+            }
+        };
+
+        let currentCategory = 'all';
+        let selectedPanelKey = null;
+
+        // Filtrar por categoria (abas)
+        function setCategory(category, btnElement) {
+            currentCategory = category;
+            
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-vale-teal', 'text-white', 'shadow-sm', 'font-semibold');
+                btn.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200', 'font-medium');
+            });
+            btnElement.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200', 'font-medium');
+            btnElement.classList.add('bg-vale-teal', 'text-white', 'shadow-sm', 'font-semibold');
+
+            filterDashboards();
+        }
+
+        // Filtrar cards por categoria + busca textual
+        function filterDashboards() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.dashboard-card');
+
+            cards.forEach(card => {
+                const cardCat = card.getAttribute('data-category');
+                const cardKeywords = (card.getAttribute('data-keywords') + ' ' + card.innerText).toLowerCase();
+
+                const matchesCat = (currentCategory === 'all' || cardCat === currentCategory);
+                const matchesSearch = cardKeywords.includes(searchTerm);
+
+                card.style.display = (matchesCat && matchesSearch) ? 'flex' : 'none';
+            });
+        }
+
+        // Abrir modal de gateway Power BI
+        function launchPowerBI(panelKey) {
+            selectedPanelKey = panelKey;
+            const cfg = PANEL_CONFIG[panelKey];
+            document.getElementById('modalPanelName').innerText = cfg.name;
+            document.getElementById('modalWorkspace').innerText = cfg.path;
+            document.getElementById('modalFilterHint').innerText = cfg.hint;
+
+            const secondaryBox = document.getElementById('modalSecondaryActionBox');
+            if (cfg.secondaryAction && cfg.secondaryAction.url) {
+                document.getElementById('modalSecondaryLabel').innerText = cfg.secondaryAction.label;
+                document.getElementById('modalSecondaryLink').href = cfg.secondaryAction.url;
+                secondaryBox.classList.remove('hidden');
+            } else {
+                secondaryBox.classList.add('hidden');
+            }
+            
+            const modal = document.getElementById('pbiModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function confirmRedirect() {
+            closeModal('pbiModal');
+            const cfg = PANEL_CONFIG[selectedPanelKey];
+            if (cfg && cfg.url) {
+                window.open(cfg.url, '_blank', 'noopener,noreferrer');
+            } else {
+                showToast('URL não encontrada para este painel.');
+            }
+        }
+
+        function openRoadmapModal() {
+            const modal = document.getElementById('roadmapModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openTaxonomyModal() {
+            const modal = document.getElementById('taxonomyModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').innerText = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
